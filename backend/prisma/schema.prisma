@@ -1,0 +1,73 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role         String        @default("STUDENT")
+  balance      Float         @default(0.0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  ratings      Rating[]      // Kullanıcının yaptığı tüm puanlamalar
+  suggestions  Suggestion[]  // Kullanıcının şikayet/önerileri
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model Menu {
+  id        String   @id @default(uuid())
+  date      DateTime @unique
+  items     String[]
+  calories  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ratings   Rating[] // Bu menüye verilen puanlar
+}
+
+model OccupancyLog {
+  id         String   @id @default(uuid())
+  percentage Int      // 0-100 arası doluluk yüzdesi
+  timestamp  DateTime @default(now())
+}
+
+model Transaction {
+  id        String   @id @default(uuid())
+  amount    Float
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  score     Int
+  comment   String?
+  userId    String
+  menuId    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, menuId])
+}
+
+// Genel Şikayet ve Öneriler
+model Suggestion {
+  id        String   @id @default(uuid())
+  text      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}

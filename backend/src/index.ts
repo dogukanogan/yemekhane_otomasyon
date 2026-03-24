@@ -1,5 +1,9 @@
+import 'dotenv/config';
+import 'express-async-errors';
 import express from 'express';
 import cors from 'cors';
+import mainRouter from './routes';
+import { errorHandler } from './middlewares/error.middleware';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -12,14 +16,15 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'cankaya-yemekhane-api' });
 });
 
-// Placeholder routes (implement later)
-app.get('/api/menu', (_req, res) => {
-  res.json({ message: 'Menü endpoint - implement edilecek' });
-});
+// Main API Router
+app.use('/api', mainRouter);
 
-app.get('/api/occupancy', (_req, res) => {
-  res.json({ message: 'Doluluk endpoint - implement edilecek' });
-});
+// Global Error Handler
+app.use(errorHandler);
+
+// Swagger Documentation
+import { setupSwagger } from './utils/swagger';
+setupSwagger(app);
 
 app.listen(PORT, () => {
   console.log(`🚀 Backend running at http://localhost:${PORT}`);
